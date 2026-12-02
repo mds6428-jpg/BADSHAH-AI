@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BADSHAH AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080808;color:#f0c45e;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:22px;text-align:center;
+ border-bottom:1px solid #8d6825;
+ font-size:25px;font-weight:bold;
+}
+header small{display:block;font-size:12px;color:#aaa;margin-top:7px}
+main{max-width:600px;margin:auto;padding:20px}
+.welcome{text-align:center;margin:55px 0 30px}
+.logo{
+ width:110px;height:110px;border:2px solid #e9bd58;
+ border-radius:50%;display:grid;place-items:center;
+ margin:auto;font-size:55px;background:#21190b;
+}
+h2{margin-top:25px}
+#chat{
+ min-height:170px;border:1px solid #61491e;
+ border-radius:15px;padding:15px;color:#eee;
+ background:#111;white-space:pre-wrap;
+}
+select,input{
+ width:100%;padding:15px;margin-top:12px;
+ border:1px solid #b58a34;border-radius:12px;
+ background:#15120d;color:#fff;font-size:16px;
+}
+button{
+ padding:14px;border:1px solid #e8bd58;
+ border-radius:30px;background:#e8bd58;
+ color:#111;font-size:16px;font-weight:bold;
+ cursor:pointer;margin-top:12px;
+}
+.buttons{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.buttons button{flex:1}
+.mic{display:block;margin:25px auto;width:170px;font-size:20px}
+footer{text-align:center;color:#8e805f;font-size:12px;margin-top:35px}
+</style>
+</head>
+<body>
+<header>
+👑 BADSHAH AI
+<small>Your Personal Voice Assistant</small>
+</header>
+
+<main>
+<div class="welcome">
+<div class="logo">🎙️</div>
+<h2>नमस्कार! मैं BADSHAH AI हूँ</h2>
+<p>बताइए, मैं आपकी क्या मदद कर सकता हूँ?</p>
+</div>
+
+<div id="chat">BADSHAH AI: आपका स्वागत है! बोलकर या लिखकर बात करें।</div>
+
+<input id="message" placeholder="यहाँ अपना सवाल लिखें...">
+
+<div class="buttons">
+<button onclick="sendMessage()">भेजें ➤</button>
+<button onclick="speak()">🔊 सुनें</button>
+</div>
+
+<button class="mic" onclick="startVoice()">🎙️ बोलें</button>
+
+<label>भाषा चुनें</label>
+<select id="language">
+<option value="hi-IN">हिंदी</option>
+<option value="en-IN">English</option>
+</select>
+
+<label>आवाज़ चुनें</label>
+<select id="gender">
+<option value="male">Male</option>
+<option value="female">Female</option>
+</select>
+
+<div class="buttons">
+<button onclick="stopVoice()">आवाज़ रोकें</button>
+<button onclick="testVoice()">आवाज़ टेस्ट</button>
+</div>
+
+<footer>
+BADSHAH AI © 2026<br>
+Voice Assistant • Black & Gold Edition<br>
+AI API Connection: Coming Soon
+</footer>
+</main>
+
+<script>
+let lastAnswer = "नमस्कार! BADSHAH AI में आपका स्वागत है।";
+
+function sendMessage(){
+ let msg=document.getElementById("message").value.trim();
+ if(!msg)return;
+ lastAnswer="आपने पूछा: "+msg+
+ "\nअभी मेरा AI API कनेक्शन बाकी है। जल्द ही मैं आपके सवालों के जवाब दे सकूँगा।";
+ document.getElementById("chat").innerText=
+ "आप: "+msg+"\n\nBADSHAH AI: "+lastAnswer;
+ document.getElementById("message").value="";
+}
+
+function startVoice(){
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition){
+ alert("इस Chrome में Voice Recognition उपलब्ध नहीं है।");
+ return;
+ }
+ const recognition=new SpeechRecognition();
+ recognition.lang=document.getElementById("language").value;
+ recognition.onresult=function(event){
+ document.getElementById("message").value=
+ event.results[0][0].transcript;
+ sendMessage();
+ };
+ recognition.onerror=function(event){
+ alert("माइक्रोफोन समस्या: "+event.error);
+ };
+ recognition.start();
+}
+
+function speak(){
+ if(!("speechSynthesis" in window)){
+ alert("Voice Output उपलब्ध नहीं है।");return;
+ }
+ speechSynthesis.cancel();
+ let utterance=new SpeechSynthesisUtterance(lastAnswer);
+ utterance.lang=document.getElementById("language").value;
+ let voices=speechSynthesis.getVoices();
+ let selected=document.getElementById("gender").value;
+ let matching=voices.filter(v=>v.lang.startsWith(
+ utterance.lang.substring(0,2)));
+ if(matching.length){
+ utterance.voice=matching[selected==="female"?
+ Math.min(1,matching.length-1):0];
+ }
+ speechSynthesis.speak(utterance);
+}
+
+function stopVoice(){
+ speechSynthesis.cancel();
+}
+
+function testVoice(){
+ lastAnswer="नमस्कार! यह BADSHAH AI की आवाज़ का टेस्ट है।";
+ speak();
+}
+</script>
+</body>
+</html>
